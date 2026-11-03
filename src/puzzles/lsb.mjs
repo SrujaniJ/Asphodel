@@ -18,7 +18,7 @@ import { PNG } from 'pngjs';
 const CHANNEL_INDEX = { r: 0, g: 1, b: 2 };
 
 // Seed for the stage cover image. Any number works; changing it changes the image.
-// 0x5afe reads as "safe", a nod to the theme. Avoid 3301 (see docs/08-narrative.md).
+// 0x5afe reads as "safe", a nod to the theme. Do not use Cicada's number (see docs/08-narrative.md).
 const COVER_SEED = 0x5afe;
 
 /** Make a cover image procedurally so no copyrighted or external image is needed. */
