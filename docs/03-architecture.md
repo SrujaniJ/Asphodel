@@ -50,7 +50,7 @@ Each stage has a `type` in `stages.json`. The build looks up a generator for tha
 | Type | Module | Input from secrets | Output |
 | --- | --- | --- | --- |
 | `vigenere` | `src/puzzles/vigenere.mjs` | plaintext, key | ciphertext text block |
-| `lsb-image` | `src/puzzles/lsb.mjs` | hidden message | PNG with message in least significant bits of RGB channels |
+| `lsb-image` | `src/puzzles/lsb.mjs` | hidden message, optional `bit` (0 to 7) and `channels` (such as `"b"`) | PNG with the message in the chosen bit plane of the chosen channels |
 | `finale` | built in | none | completion page |
 
 Adding a stage type means adding one generator module and one entry in the generator registry.

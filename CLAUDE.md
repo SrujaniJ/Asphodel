@@ -36,15 +36,15 @@ npm run serve       # http://localhost:8080
 
 Environment: Windows with PowerShell. Node.js 20 or newer.
 
-## Status (as of PR #3)
+## Status (as of PR #5)
 
-- Done: planning docs (PR #1), build engine with Vigenere and LSB stages plus finale, 27 tests (PR #2).
+- Done: planning docs (PR #1), build engine with Vigenere and LSB stages plus finale (PR #2), theme and narrative draft in `docs/08-narrative.md` (PR #4), stage 1 moved to a configurable bit plane and channel, 33 tests (PR #5).
 - Current puzzle text is placeholder.
-- Not yet verified: `zsteg` finds the message in the LSB stage image (manual pre-launch check in `docs/05-test-plan.md`).
+- Not yet verified: CyberChef "Extract LSB" and StegSolve "Data Extract" recover the stage 1 message from its bit plane (manual pre-launch check in `docs/05-test-plan.md`). An independent Python decoder already confirmed the bits are where they should be.
 
 ## Next steps
 
-1. Sru picks a theme and narrative. Do not invent one without asking.
+1. Theme is set (player has been hacked, see `docs/08-narrative.md`). Still open there: attacker name and symbol, tagline, book cipher text. Ask Sru, do not invent.
 2. Add stage types: hidden web path or HTTP header, PGP-signed message, audio spectrogram, book cipher (see `docs/02-experience-design.md` section 4).
 3. Case study page for reviewers (PRD F8).
 4. Hosting on Cloudflare Pages or Netlify, then own domain.

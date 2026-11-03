@@ -36,3 +36,5 @@ Two or three sentences.
 | --- | --- |
 | 0001 | [Repository setup and planning docs](0001-repo-setup-and-docs.md) |
 | 0002 | [Build pipeline, answer-derived paths and first two stages](0002-build-pipeline-and-first-stages.md) |
+| 0003 | [Stage 1 hides its message in a chosen bit plane and channel](0003-stage1-bit-plane.md) |
+| 0004 | [Remove the number 3301 from the code](0004-remove-3301.md) |

@@ -54,7 +54,16 @@ test('stage 0 ciphertext decrypts to the intended plaintext', async () => {
 test('stage 1 image hides the intended message', async () => {
   const slug = await deriveSlug(config.siteSalt, 's0', secrets.s0.answer);
   const png = PNG.sync.read(await readFile(path.join(OUT, 's', slug, 'signal.png')));
-  assert.equal(extract(png), secrets.s1.hidden);
+  assert.equal(extract(png, { bit: secrets.s1.bit, channels: secrets.s1.channels }), secrets.s1.hidden);
+});
+
+test('a bad bit plane setting stops the build with the stage named', async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), 'ct-'));
+  const broken = structuredClone(secrets);
+  broken.s1.bit = 9;
+  const file = path.join(tmp, 'secrets.json');
+  await writeFile(file, JSON.stringify(broken));
+  await assert.rejects(build({ secretsPath: file, outDir: path.join(tmp, 'out') }), /s1 \(lsb-image\).*0 to 7/);
 });
 
 test('no answer or plaintext appears anywhere in the built site', async () => {

@@ -10,7 +10,7 @@ test('normalise ignores case, spacing, punctuation and accents', () => {
 });
 
 test('normalise keeps digits', () => {
-  assert.equal(normalise('Room 3301'), 'room3301');
+  assert.equal(normalise('Room 2048'), 'room2048');
 });
 
 test('deriveSlug is deterministic and the right length', async () => {
