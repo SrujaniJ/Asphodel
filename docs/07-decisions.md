@@ -32,3 +32,17 @@ Short records of decisions that shape the project. Each one says what was decide
 
 - **Decided:** Every commit that changes code adds a file in `docs/changes/`.
 - **Why:** Makes the project easy to explain in interviews and keeps the reasoning next to the code.
+
+## D6. The player is the victim, not a recruit
+
+- **Decided:** The story is about the player being hacked and getting back out. Tagline along the lines of "One day, someone will get in. Will you know how to get out?"
+- **Considered:** A Cicada-style secret group recruiting talented solvers.
+- **Why:** Copying the recruitment frame would make the hunt read as a Cicada clone. A victim story is darker, more personal, and ties each stage to a real defensive skill, which suits a security portfolio.
+- **Cost:** The finale cannot be a "you have been chosen" reveal. It ends with "safe for now", leaving room for a sequel.
+
+## D7. Target length of a weekend
+
+- **Decided:** A skilled player should need at least a weekend. Difficulty rises stage by stage, and stages 4 and 5 may chain two techniques.
+- **Considered:** One technique per stage throughout, which would take a skilled player 1 to 2 hours.
+- **Why:** A hunt that short feels like a tutorial and does not show puzzle design skill.
+- **Cost:** Higher risk of players getting stuck. Needs hints (PRD F9) and careful playtesting.

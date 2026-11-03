@@ -21,29 +21,30 @@ The URL is the only progress marker. A player can bookmark any stage and come ba
 
 ## 2. Tone and visual direction
 
+- Theme: the player has been hacked and must get back out. Full story and tone in [08-narrative.md](08-narrative.md).
 - Minimal, dark, typewriter or terminal feel. The puzzles carry the experience, not the decoration.
 - No explanation of rules on the landing page beyond a single line. Discovering how the hunt works is part of the first stage.
 - Consistent page layout across stages so players know where to look and what is new.
 
 ## 3. Puzzle design principles
 
-1. **One idea per stage.** Each stage teaches or tests a single technique. Stacking three techniques in one stage makes it guesswork.
+1. **One idea per early stage.** Stages 0 to 3 each test a single technique. From stage 4 on, a stage may chain two techniques, but each step must give confirmable progress (principle 2). Stacking techniques with no feedback between them makes it guesswork.
 2. **Confirmable progress.** The player should be able to tell they are on the right track before the final answer (for example, decrypted text that is clearly English).
 3. **Standard tools only.** Every stage must be solvable with free, well-known tools (CyberChef, zsteg, a spectrogram viewer, a browser's dev tools).
 4. **Fair clue chain.** Any key or method a stage needs must be discoverable from that stage or an earlier one. No outside knowledge that only the designer has.
 5. **Answers are phrases.** Answers are 3 or more words. This keeps them hard to brute force (see threat model) and makes the moment of solving clear.
-6. **Escalating difficulty.** Early stages build confidence. The hardest stage sits second to last, not last.
+6. **Escalating difficulty.** Early stages build confidence. The hardest stage sits second to last, not last. Target length is at least a weekend for a skilled player (see [08-narrative.md](08-narrative.md) section 5).
 
 ## 4. Planned stage types
 
 | # | Technique | Tool a player would use | Status |
 | --- | --- | --- | --- |
 | 0 | Vigenere cipher with key hidden in plain sight | CyberChef | Prototype |
-| 1 | LSB image steganography | zsteg, StegSolve | Prototype |
-| 2 | Hidden web path or HTTP header | Browser dev tools | Planned |
-| 3 | PGP-signed message, verify authenticity | GnuPG | Planned |
-| 4 | Audio with message in spectrogram | Audacity, Sonic Visualiser | Planned |
-| 5 | Book or running-key cipher | Manual or script | Planned |
+| 1 | LSB image steganography in a non-default bit plane | zsteg, StegSolve | Prototype (default bit plane for now) |
+| 2 | Hidden web path, then HTTP header with layered encodings | Browser dev tools, CyberChef | Planned |
+| 3 | Find the public key, verify signatures, decrypt the genuine message | GnuPG | Planned |
+| 4 | Audio: spectrogram plus a second hidden layer | Audacity, Sonic Visualiser | Planned |
+| 5 | Book cipher, book identified from earlier clues | Manual or script | Planned |
 | End | Finale | | Prototype |
 
 Current puzzle text is placeholder written to prove the engine works. It will be replaced.
@@ -66,4 +67,4 @@ Reviewers will not play. The case study page (planned, F8) shows:
 
 - Recruit 3 to 5 testers who have not seen the source.
 - Record time on each stage and where they got stuck.
-- Any stage where 2 or more testers stall for over 45 minutes without progress gets redesigned or gains a hint.
+- Any stage where 2 or more testers stall for over 45 minutes without progress gets redesigned or gains a hint. Stalling means no new findings, not total time on the stage. Later stages are meant to take hours of steady work.

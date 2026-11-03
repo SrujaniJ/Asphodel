@@ -64,5 +64,5 @@ Most student security portfolios are CTF writeups or tutorial clones. They show 
 ## 9. Open questions
 
 - Final name and domain
-- Narrative or theme tying the stages together
+- Narrative or theme tying the stages together (draft in [08-narrative.md](08-narrative.md))
 - Whether to make the repository public for reviewers (the architecture allows it; see decision D3)
