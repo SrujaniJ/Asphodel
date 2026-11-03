@@ -38,4 +38,4 @@ npm run serve        # http://localhost:8080
 
 ## Documentation
 
-Start with [docs/01-prd.md](docs/01-prd.md). Every change to code has a matching note in [docs/changes/](docs/changes/README.md).
+Start with [docs/01-prd.md](docs/01-prd.md). Rules and context for Claude Code sessions are in [CLAUDE.md](CLAUDE.md). Every change to code has a matching note in [docs/changes/](docs/changes/README.md).
