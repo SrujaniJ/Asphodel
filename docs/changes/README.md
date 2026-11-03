@@ -35,3 +35,4 @@ Two or three sentences.
 | # | Title |
 | --- | --- |
 | 0001 | [Repository setup and planning docs](0001-repo-setup-and-docs.md) |
+| 0002 | [Build pipeline, answer-derived paths and first two stages](0002-build-pipeline-and-first-stages.md) |

@@ -1,0 +1,18 @@
+{
+  "name": "cipher-trail",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A multi-stage cryptography and steganography puzzle hunt built as a static site.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
+  }
+}

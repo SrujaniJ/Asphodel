@@ -1,0 +1,23 @@
+{
+  "siteSalt": "cipher-trail-v1",
+  "stages": [
+    {
+      "id": "s0",
+      "type": "vigenere",
+      "title": "Trail",
+      "flavour": "A sixteenth-century diplomat would recognise this. The key is the name of where you stand."
+    },
+    {
+      "id": "s1",
+      "type": "lsb-image",
+      "title": "Signal",
+      "flavour": "Not everything is visible. Look at the lowest level."
+    },
+    {
+      "id": "end",
+      "type": "finale",
+      "title": "Threshold",
+      "flavour": "You followed the trail to its end. More stages are being built."
+    }
+  ]
+}

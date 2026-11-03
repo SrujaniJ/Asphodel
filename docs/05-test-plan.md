@@ -16,6 +16,7 @@
 ## 2. Manual checks before each deploy
 
 - Play every stage in a fresh browser using only the puzzle and standard tools
+- Run `zsteg` on every steganography image and confirm it finds the hidden text
 - Wrong answer shows the message and does not navigate
 - Page works at 375 px width
 - Host returns 404 status (not 200) for a made-up `/s/` path
