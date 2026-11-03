@@ -40,7 +40,7 @@ The URL is the only progress marker. A player can bookmark any stage and come ba
 | # | Technique | Tool a player would use | Status |
 | --- | --- | --- | --- |
 | 0 | Vigenere cipher with key hidden in plain sight | CyberChef | Prototype |
-| 1 | LSB image steganography in a non-default bit plane | zsteg, StegSolve | Prototype (default bit plane for now) |
+| 1 | Image steganography in a non-default bit plane of one channel | CyberChef "Extract LSB", StegSolve | Prototype |
 | 2 | Hidden web path, then HTTP header with layered encodings | Browser dev tools, CyberChef | Planned |
 | 3 | Find the public key, verify signatures, decrypt the genuine message | GnuPG | Planned |
 | 4 | Audio: spectrogram plus a second hidden layer | Audacity, Sonic Visualiser | Planned |

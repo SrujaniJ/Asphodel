@@ -1,13 +1,21 @@
-// Least significant bit (LSB) image steganography generator.
+// Bit-plane image steganography generator.
 //
-// Each pixel has red, green and blue values from 0 to 255. Changing the lowest bit of each
-// value changes the colour by at most 1 out of 255, which the eye cannot see. We store the
-// message one bit at a time in those lowest bits, in the order R, G, B of pixel 0, then pixel 1,
-// and so on, left to right, top to bottom. Bytes are written most significant bit first and the
-// message ends with a zero byte. This is the layout zsteg scans as "b1,rgb,lsb,xy", so the
-// stage should be solvable with a standard tool. Confirm with zsteg before launch (test plan).
+// Each pixel has red, green and blue values from 0 to 255, and each value is 8 bits. A "bit
+// plane" is one of those bit positions across the whole image: plane 0 is the lowest bit of
+// every value, plane 7 the highest. We store the message one bit at a time in a chosen plane
+// of chosen channels, in pixel order left to right, top to bottom. Bytes are written most
+// significant bit first and the message ends with a zero byte.
+//
+// The defaults (plane 0, channels "rgb") give classic LSB, which zsteg finds instantly. A stage
+// can pick a higher plane and a single channel instead. zsteg's automatic scan only tries the
+// lowest N bits together, so it misses a lone higher plane, but the message is still readable
+// with standard tools: CyberChef "Extract LSB" (set the colour and the bit) or StegSolve
+// "Data Extract" (tick one bit of one channel). The clue saying which plane and channel to use
+// comes from an earlier stage. Confirm with those tools before launch (test plan).
 
 import { PNG } from 'pngjs';
+
+const CHANNEL_INDEX = { r: 0, g: 1, b: 2 };
 
 /** Make a cover image procedurally so no copyrighted or external image is needed. */
 export function makeCover(width, height, seed = 1) {
@@ -34,6 +42,20 @@ export function makeCover(width, height, seed = 1) {
   return png;
 }
 
+/**
+ * Check and normalise the plane and channel options.
+ * Returns { bit, offsets } where offsets are byte positions within a pixel (0 = red).
+ */
+export function parseOptions({ bit = 0, channels = 'rgb' } = {}) {
+  if (!Number.isInteger(bit) || bit < 0 || bit > 7) {
+    throw new Error(`Bit plane must be a whole number from 0 to 7 (got ${JSON.stringify(bit)})`);
+  }
+  if (typeof channels !== 'string' || !/^[rgb]{1,3}$/.test(channels) || new Set(channels).size !== channels.length) {
+    throw new Error(`Channels must be some of "r", "g", "b" with no repeats, such as "b" or "rgb" (got ${JSON.stringify(channels)})`);
+  }
+  return { bit, offsets: [...channels].map((c) => CHANNEL_INDEX[c]) };
+}
+
 function messageBits(message) {
   const bytes = [...new TextEncoder().encode(message), 0]; // zero byte marks the end
   const bits = [];
@@ -44,30 +66,34 @@ function messageBits(message) {
 }
 
 /** Hide a message in the image. Mutates and returns the PNG. */
-export function embed(png, message) {
+export function embed(png, message, options) {
+  const { bit, offsets } = parseOptions(options);
   const bits = messageBits(message);
-  const capacity = png.width * png.height * 3;
+  const capacity = png.width * png.height * offsets.length;
   if (bits.length > capacity) {
     throw new Error(`Message needs ${bits.length} bits but image only holds ${capacity}`);
   }
-  let bit = 0;
-  for (let p = 0; p < png.width * png.height && bit < bits.length; p++) {
-    for (let c = 0; c < 3 && bit < bits.length; c++) {
+  const mask = 1 << bit;
+  let n = 0;
+  for (let p = 0; p < png.width * png.height && n < bits.length; p++) {
+    for (const c of offsets) {
+      if (n >= bits.length) break;
       const i = p * 4 + c;
-      png.data[i] = (png.data[i] & 0xfe) | bits[bit++];
+      png.data[i] = (png.data[i] & ~mask) | (bits[n++] << bit);
     }
   }
   return png;
 }
 
 /** Read a hidden message back out (used in tests, and the way a player's tool would). */
-export function extract(png) {
+export function extract(png, options) {
+  const { bit, offsets } = parseOptions(options);
   const bytes = [];
   let current = 0;
   let count = 0;
   for (let p = 0; p < png.width * png.height; p++) {
-    for (let c = 0; c < 3; c++) {
-      current = (current << 1) | (png.data[p * 4 + c] & 1);
+    for (const c of offsets) {
+      current = (current << 1) | ((png.data[p * 4 + c] >> bit) & 1);
       count += 1;
       if (count === 8) {
         if (current === 0) return new TextDecoder().decode(new Uint8Array(bytes));
@@ -85,7 +111,14 @@ export function generate(stage, secret, { escapeHtml }) {
   if (!secret.hidden) {
     throw new Error(`Stage ${stage.id} (lsb-image) needs "hidden" in secrets.json`);
   }
-  const png = embed(makeCover(480, 320, 3301), secret.hidden);
+  let options;
+  try {
+    options = { bit: secret.bit ?? 0, channels: secret.channels ?? 'rgb' };
+    parseOptions(options);
+  } catch (err) {
+    throw new Error(`Stage ${stage.id} (lsb-image): ${err.message}`);
+  }
+  const png = embed(makeCover(480, 320, 3301), secret.hidden, options);
   const fileName = 'signal.png';
   return {
     html: `<img class="puzzle-image" src="${escapeHtml(fileName)}" width="480" height="320" alt="A dark, grainy image">`,
