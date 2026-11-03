@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.test-dist/
+content/secrets.json
+.DS_Store
+*.log
