@@ -17,6 +17,10 @@ import { PNG } from 'pngjs';
 
 const CHANNEL_INDEX = { r: 0, g: 1, b: 2 };
 
+// Seed for the stage cover image. Any number works; changing it changes the image.
+// 0x5afe reads as "safe", a nod to the theme. Avoid 3301 (see docs/08-narrative.md).
+const COVER_SEED = 0x5afe;
+
 /** Make a cover image procedurally so no copyrighted or external image is needed. */
 export function makeCover(width, height, seed = 1) {
   const png = new PNG({ width, height });
@@ -118,7 +122,7 @@ export function generate(stage, secret, { escapeHtml }) {
   } catch (err) {
     throw new Error(`Stage ${stage.id} (lsb-image): ${err.message}`);
   }
-  const png = embed(makeCover(480, 320, 3301), secret.hidden, options);
+  const png = embed(makeCover(480, 320, COVER_SEED), secret.hidden, options);
   const fileName = 'signal.png';
   return {
     html: `<img class="puzzle-image" src="${escapeHtml(fileName)}" width="480" height="320" alt="A dark, grainy image">`,
