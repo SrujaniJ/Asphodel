@@ -9,10 +9,12 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "keygen": "node scripts/keygen.mjs",
     "serve": "node scripts/serve.mjs",
     "test": "node --test \"test/**/*.test.mjs\""
   },
   "dependencies": {
+    "openpgp": "6.3.2",
     "pngjs": "^7.0.0"
   }
 }

@@ -18,6 +18,7 @@ const TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.png': 'image/png',
   '.txt': 'text/plain; charset=utf-8',
+  '.asc': 'text/plain; charset=utf-8',
 };
 
 async function resolveFile(root, urlPath) {

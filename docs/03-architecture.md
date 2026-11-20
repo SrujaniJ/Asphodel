@@ -52,11 +52,12 @@ Each stage has a `type` in `stages.json`. The build looks up a generator for tha
 | `vigenere` | `src/puzzles/vigenere.mjs` | plaintext, key | ciphertext text block |
 | `lsb-image` | `src/puzzles/lsb.mjs` | hidden message, optional `bit` (0 to 7) and `channels` (such as `"b"`) | PNG with the message in the chosen bit plane of the chosen channels |
 | `web-header` | `src/puzzles/webheader.mjs` | hidden message, `path`, `layers`, optional `header` and `comment` | HTML comment naming a hidden folder, a near-empty page in that folder, and a `_headers` rule that sends the layered message as a response header on it |
+| `pgp-verify` | `src/puzzles/pgp.mjs` | hidden message, `fragments` (one real and some fake words each), `keys` from `npm run keygen`, optional `template` | `keys.asc` (real and decoy public keys, same name), one clear-signed message per word (genuine, signed by a decoy key, or tampered), and `payload.asc` encrypted with the real words as passphrase |
 | `finale` | built in | none | completion page |
 
 Adding a stage type means adding one generator module and one entry in the generator registry.
 
-A generator returns `{ html, files, headers }`. `files` names may include folders (such as `relay-7/index.html`), relative to the stage folder. `headers` is an optional list of `{ path, headers }` rules, also relative to the stage folder. The build turns them into site URLs and appends them to `dist/_headers` after the site-wide rules from `src/site/_headers`.
+A generator returns `{ html, files, headers, clues }`. `files` names may include folders (such as `relay-7/index.html`), relative to the stage folder. `headers` is an optional list of `{ path, headers }` rules, also relative to the stage folder. The build turns them into site URLs and appends them to `dist/_headers` after the site-wide rules from `src/site/_headers`. `clues` is an optional list of text the previous stage's secrets must contain (stage 3 lists its real key ID). The build warns if one is missing, since the stage could not be solved without it.
 
 ## 5. Data files
 
@@ -95,5 +96,6 @@ The build validates that every stage except the finale has an answer and the fie
 | --- | --- |
 | Plain HTML, CSS, JavaScript modules | No framework needed for a handful of pages. Nothing to upgrade later. |
 | Node.js build script | Same language as the browser code, so the answer logic is shared |
-| `pngjs` (only runtime build dependency) | Small, pure JavaScript PNG encoder and decoder for steganography |
+| `pngjs` (build only) | Small, pure JavaScript PNG encoder and decoder for steganography |
+| `openpgp` (build only, pinned to an exact version) | The standard JavaScript OpenPGP library, maintained by Proton. Signs and encrypts the stage 3 files so players can check them with GnuPG. Never shipped to the browser. |
 | `node:test` | Built into Node, no test framework to install |
