@@ -67,8 +67,8 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 
 ## Next steps
 
-1. Sru: add `s2` to the real `secrets.json` with her own path, layers and message, and update the real `s1` hidden message with the clue for any key the layers use.
-2. Then stages 3 to 5: PGP verification, audio spectrogram with a second layer, book cipher (see `docs/08-narrative.md` section 4).
+1. Then stages 3 to 5 (see below). The real `secrets.json` is written later, with the real puzzle text.
+2. Stages 3 to 5: PGP verification, audio spectrogram with a second layer, book cipher (see `docs/08-narrative.md` section 4).
 3. Write the real puzzle text in the theme's voice once Sru settles the open items.
 4. Case study page for reviewers (PRD F8).
 5. Hosting on Cloudflare Pages or Netlify, then own domain.
@@ -77,7 +77,7 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 ## Open risks to keep raising
 
 - Puzzle difficulty calibration needs 3 to 5 outside playtesters. Do not call the hunt finished without them.
-- The real `content/secrets.json` exists only on Sru's machine. Remind her to back it up outside the repo. As of 2026-11-03 it is not in this working copy, so builds here use the example file.
-- When Sru updates her real secrets, remind her to add `bit` and `channels` for `s1` and the matching clue in `s0`, and the `s2` settings with the matching clue in `s1`.
+- **No real `content/secrets.json` exists yet** (checked 2026-11-20). Every build so far uses the public sample answers in `secrets.example.json`, so the hunt cannot launch as it is. Sru creates the real file when the puzzle text is written: copy the example, replace every answer, key and message, set `bit` and `channels` for `s1` with the matching clue in `s0`, and set the `s2` settings with the matching clue in `s1`.
+- Once the real file exists, remind Sru to back it up outside the repo (it is gitignored, so losing it means rebuilding every puzzle).
 - Stage 2 needs a host that reads `_headers` (Cloudflare Pages or Netlify). GitHub Pages will not work.
 - Hard puzzles risk players getting stuck for good. Hints (PRD F9) should exist before playtesting.
