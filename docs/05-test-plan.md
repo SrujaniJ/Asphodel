@@ -11,6 +11,8 @@
 | Layered encodings | Every layer (base64, base32, hex, reverse, rot:N, xor:KEY) round trips alone and in a chain. Known vectors match CyberChef. Bad layer settings throw. |
 | Web header stage | The stage page comment names the hidden path, the hidden page exists, and the header rule in `_headers` decodes back to the message. Bad settings, binary output, a header value too long for the host, and layers that leave the answer readable all stop the build. |
 | `_headers` handling | Parsing, `*` matching, and joining of repeated headers. The local server sends the stage 2 header, keeps site-wide headers, redirects a folder without a trailing slash with 308, and does not serve `_headers` itself. |
+| Signed messages | Exactly one message per fragment is validly signed by the real key. Decoy-key forgeries verify but with another key. Tampered forgeries fail. The payload opens with the real words and not with a fake one. Only public keys are published, all with the same name. Message order is repeatable. Bad fragments, templates and keys stop the build. |
+| Clue chain | The build warns when stage 2's secrets do not name the stage 3 key ID. The sample build has no warnings. |
 | Build validation | Missing answer or missing generator field stops the build with a clear message |
 | No answers leak | After a test build, no answer or plaintext string appears anywhere in `dist/` |
 | Secrets not tracked | No file named `secrets.json` is tracked by git |
@@ -21,6 +23,7 @@
 - Play every stage in a fresh browser using only the puzzle and standard tools
 - Recover the hidden text from every steganography image with a standard tool. For bit-plane stages, use CyberChef "Extract LSB" (colour and bit from the secrets file, row order) or StegSolve "Data Extract", and confirm `zsteg -a` does not find it
 - After deploying, confirm the host really sends the stage 2 header on the hidden path (`curl -I https://<site>/s/<slug>/<path>/`) and not on the stage page. Check that `<path>` without the trailing slash redirects first. This depends on the host's `_headers` support and cannot be tested locally.
+- Play stage 3 with GnuPG in a clean keyring: `gpg --import keys.asc`, `gpg --verify` each message, `gpg -d payload.asc`. Confirm the real key gives one good signature per fragment and the passphrase opens the payload. Also try Kleopatra (Windows) or another OpenPGP tool so players without the command line are not stuck.
 - Peel the stage 2 header in CyberChef by hand, one layer at a time, and confirm each step looks like something a player would recognise. Try CyberChef "Magic" on the raw value and note how far it gets on its own.
 - Wrong answer shows the message and does not navigate
 - Page works at 375 px width

@@ -16,6 +16,7 @@ import { deriveSlug, normalise } from '../src/shared/answer.mjs';
 import * as vigenere from '../src/puzzles/vigenere.mjs';
 import * as lsb from '../src/puzzles/lsb.mjs';
 import * as webheader from '../src/puzzles/webheader.mjs';
+import * as pgp from '../src/puzzles/pgp.mjs';
 import { formatRules } from './headers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,6 +26,7 @@ export const GENERATORS = {
   vigenere: vigenere.generate,
   'lsb-image': lsb.generate,
   'web-header': webheader.generate,
+  'pgp-verify': pgp.generate,
 };
 
 export function escapeHtml(text) {
@@ -130,8 +132,21 @@ export async function build({
     let puzzleHtml = '';
     let files = [];
     let headers = [];
+    let clues = [];
     if (!isFinale) {
-      ({ html: puzzleHtml, files = [], headers = [] } = await GENERATORS[stage.type](stage, secret, { escapeHtml }));
+      ({ html: puzzleHtml, files = [], headers = [], clues = [] } = await GENERATORS[stage.type](stage, secret, { escapeHtml }));
+    }
+    // A generator can list text the previous stage must give the player (such as a key ID).
+    // Spaces and colons are ignored, so "ABCD EF01" and "abcd:ef01" both count.
+    if (i > 0 && clues.length) {
+      const prev = config.stages[i - 1].id;
+      const squash = (t) => t.replace(/[\s:]/g, '').toUpperCase();
+      const prevText = squash(JSON.stringify(secrets[prev] ?? {}));
+      for (const clue of clues) {
+        if (!prevText.includes(squash(clue))) {
+          warnings.push(`Stage ${stage.id} needs a clue in ${prev}: ${prev}'s secrets do not mention ${clue}. Without it the stage cannot be solved.`);
+        }
+      }
     }
 
     await mkdir(dir, { recursive: true });

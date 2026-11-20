@@ -14,6 +14,8 @@ import { extract } from '../src/puzzles/lsb.mjs';
 import { decodeLayers } from '../src/puzzles/layers.mjs';
 import { parseHeaders, headersFor } from '../scripts/headers.mjs';
 import { createServer } from '../scripts/serve.mjs';
+import { readMessage, decrypt as pgpDecrypt } from 'openpgp';
+import { passphraseOf } from '../src/puzzles/pgp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '.test-dist');
@@ -103,6 +105,36 @@ test('local server sends the stage 2 header and redirects folders to a trailing 
 
   assert.equal((await fetch(base + '/s/not-a-stage/', { method: 'HEAD' })).status, 404);
   assert.equal((await fetch(base + '/_headers')).status, 404);
+});
+
+test('stage 3 payload opens with the passphrase from the genuine fragments', async () => {
+  const dir = await stageDir('s3');
+  const message = await readMessage({ armoredMessage: await readFile(path.join(dir, 'payload.asc'), 'utf8') });
+  const { data } = await pgpDecrypt({ message, passwords: [passphraseOf(secrets.s3.fragments)] });
+  assert.equal(data, secrets.s3.hidden);
+});
+
+test('no private key is published', async () => {
+  for (const file of await allFiles(OUT)) {
+    if (file.endsWith('.png')) continue;
+    assert.doesNotMatch(await readFile(file, 'utf8'), /PRIVATE KEY/, path.relative(OUT, file));
+  }
+});
+
+test('the build warns when stage 2 does not name the stage 3 key', async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), 'ct-'));
+  const broken = structuredClone(secrets);
+  broken.s2.hidden = 'The third thread is HOLLOW COPPER LATTICE. No key is named here.';
+  const file = path.join(tmp, 'secrets.json');
+  await writeFile(file, JSON.stringify(broken));
+  const { warnings } = await build({ secretsPath: file, outDir: path.join(tmp, 'out') });
+  assert.ok(warnings.some((w) => w.includes('s3 needs a clue in s2')), warnings.join(' | '));
+});
+
+test('the sample build has no warnings', async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), 'ct-'));
+  const { warnings } = await build({ secretsPath: SECRETS, outDir: path.join(tmp, 'out') });
+  assert.deepEqual(warnings, []);
 });
 
 test('a bad bit plane setting stops the build with the stage named', async () => {

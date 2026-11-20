@@ -39,3 +39,4 @@ Two or three sentences.
 | 0003 | [Stage 1 hides its message in a chosen bit plane and channel](0003-stage1-bit-plane.md) |
 | 0004 | [Remove the number 3301 from the code](0004-remove-3301.md) |
 | 0005 | [Stage 2: hidden web path and a layered response header](0005-stage2-web-header.md) |
+| 0006 | [Stage 3: signed messages, forgeries and an encrypted payload](0006-stage3-signed-messages.md) |

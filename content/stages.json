@@ -20,6 +20,12 @@
       "flavour": "They left a way in. It is not on the page."
     },
     {
+      "id": "s3",
+      "type": "pgp-verify",
+      "title": "Voices",
+      "flavour": "Everyone here speaks with their voice. Only one of them is real."
+    },
+    {
       "id": "end",
       "type": "finale",
       "title": "Threshold",

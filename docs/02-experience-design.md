@@ -42,7 +42,7 @@ The URL is the only progress marker. A player can bookmark any stage and come ba
 | 0 | Vigenere cipher with key hidden in plain sight | CyberChef | Prototype |
 | 1 | Image steganography in a non-default bit plane of one channel | CyberChef "Extract LSB", StegSolve | Prototype |
 | 2 | Hidden web path, then HTTP header with layered encodings | Browser dev tools, `curl -I`, CyberChef | Prototype |
-| 3 | Find the public key, verify signatures, decrypt the genuine message | GnuPG | Planned |
+| 3 | Find the public key, verify signatures, decrypt the genuine message | GnuPG | Prototype |
 | 4 | Audio: spectrogram plus a second hidden layer | Audacity, Sonic Visualiser | Planned |
 | 5 | Book cipher, book identified from earlier clues | Manual or script | Planned |
 | End | Finale | | Prototype |
