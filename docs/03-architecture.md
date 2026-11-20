@@ -51,9 +51,12 @@ Each stage has a `type` in `stages.json`. The build looks up a generator for tha
 | --- | --- | --- | --- |
 | `vigenere` | `src/puzzles/vigenere.mjs` | plaintext, key | ciphertext text block |
 | `lsb-image` | `src/puzzles/lsb.mjs` | hidden message, optional `bit` (0 to 7) and `channels` (such as `"b"`) | PNG with the message in the chosen bit plane of the chosen channels |
+| `web-header` | `src/puzzles/webheader.mjs` | hidden message, `path`, `layers`, optional `header` and `comment` | HTML comment naming a hidden folder, a near-empty page in that folder, and a `_headers` rule that sends the layered message as a response header on it |
 | `finale` | built in | none | completion page |
 
 Adding a stage type means adding one generator module and one entry in the generator registry.
+
+A generator returns `{ html, files, headers }`. `files` names may include folders (such as `relay-7/index.html`), relative to the stage folder. `headers` is an optional list of `{ path, headers }` rules, also relative to the stage folder. The build turns them into site URLs and appends them to `dist/_headers` after the site-wide rules from `src/site/_headers`.
 
 ## 5. Data files
 
@@ -82,6 +85,8 @@ The build validates that every stage except the finale has an answer and the fie
 
 - Target: Cloudflare Pages or Netlify, both free and both able to deploy from a private repository. GitHub Pages only serves private repositories on paid plans (GitHub Pro, which the Student Developer Pack includes).
 - The host must return a real 404 status for missing paths, since the wrong-answer check depends on it.
+- The host must read the `_headers` file, since stage 2 hides its message in a response header. Cloudflare Pages and Netlify both do. GitHub Pages does not, so it cannot host this hunt.
+- `scripts/serve.mjs` applies the same `_headers` rules locally (`scripts/headers.mjs` parses and matches them), and redirects folder URLs without a trailing slash to the version with one, as the hosts do.
 - Own domain before the link goes on a resume.
 
 ## 7. Technology choices

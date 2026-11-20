@@ -39,6 +39,7 @@ Start with `docs/01-prd.md`, `docs/03-architecture.md` and `docs/08-narrative.md
 
 - `s0` (vigenere): `answer`, `key`, `plaintext`.
 - `s1` (lsb-image): `answer`, `hidden`, plus optional `bit` (0 to 7) and `channels` (such as `"b"`). Without `bit` and `channels` it falls back to plain lowest-bit RGB, which `zsteg` finds instantly. The real secrets file must set them, and the `s0` plaintext must carry the matching clue.
+- `s2` (web-header): `answer`, `hidden`, `path` (lowercase, digits, single hyphens), `layers` (applied in order: `base64`, `base32`, `hex`, `reverse`, `rot:N`, `xor:KEY`), optional `header` (default `X-Trace`) and `comment` (text of the HTML comment, must contain `{path}`). The last layer must give printable text. Any key a layer needs (such as the xor key) must be hinted in the `s1` hidden message. The `s2` hidden message carries the clue for stage 3.
 
 ## Commands
 
@@ -56,15 +57,17 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 - Puzzle-solving tools (CyberChef, StegSolve, `zsteg`) and Python's Pillow are not installed on this machine. To check a stego image without them, decode it with a standalone script in the session scratchpad, using only Python's standard library (`zlib` and `struct`), run with `python -I`. Do not add such tools to the repo.
 - Git warns "LF will be replaced by CRLF" on commit. Harmless.
 
-## Status (as of PR #5)
+## Status (as of the stage 2 PR)
 
-- Done: planning docs (PR #1), build engine with Vigenere and LSB stages plus finale (PR #2), theme and narrative draft in `docs/08-narrative.md` (PR #4), stage 1 moved to a configurable bit plane and channel and the 3301 seed removed, 33 tests (PR #5, check whether it is merged).
+- Done: planning docs (PR #1), build engine with Vigenere and LSB stages plus finale (PR #2), theme and narrative draft in `docs/08-narrative.md` (PR #4), stage 1 moved to a configurable bit plane and channel and the 3301 seed removed (PR #5, merged).
+- Stage 2 (web-header) built on branch `feat/stage2-web-header`, 51 tests. Check whether its PR is merged.
+- Not yet verified for stage 2: that the real host sends the header from `_headers` (needs a deploy), and how far CyberChef "Magic" gets on the real layers.
 - Current puzzle text and flavour text are placeholder, written before the theme was set.
 - Not yet verified: CyberChef "Extract LSB" and StegSolve "Data Extract" recover the stage 1 message from its bit plane, and `zsteg -a` does not find it (manual pre-launch check in `docs/05-test-plan.md`). An independent Python decoder already confirmed the bits are where they should be.
 
 ## Next steps
 
-1. Stage 2: hidden web path, then an HTTP header holding layered encodings. This is the agreed next task. Note that `_headers` only works on hosts that read it (Cloudflare Pages, Netlify), so `scripts/serve.mjs` may need to apply the same headers locally.
+1. Sru: add `s2` to the real `secrets.json` with her own path, layers and message, and update the real `s1` hidden message with the clue for any key the layers use.
 2. Then stages 3 to 5: PGP verification, audio spectrogram with a second layer, book cipher (see `docs/08-narrative.md` section 4).
 3. Write the real puzzle text in the theme's voice once Sru settles the open items.
 4. Case study page for reviewers (PRD F8).
@@ -75,5 +78,6 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 
 - Puzzle difficulty calibration needs 3 to 5 outside playtesters. Do not call the hunt finished without them.
 - The real `content/secrets.json` exists only on Sru's machine. Remind her to back it up outside the repo. As of 2026-11-03 it is not in this working copy, so builds here use the example file.
-- When Sru updates her real secrets, remind her to add `bit` and `channels` for `s1` and the matching clue in `s0`.
+- When Sru updates her real secrets, remind her to add `bit` and `channels` for `s1` and the matching clue in `s0`, and the `s2` settings with the matching clue in `s1`.
+- Stage 2 needs a host that reads `_headers` (Cloudflare Pages or Netlify). GitHub Pages will not work.
 - Hard puzzles risk players getting stuck for good. Hints (PRD F9) should exist before playtesting.

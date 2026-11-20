@@ -14,6 +14,12 @@
       "flavour": "Not everything is visible. Remember what the last message told you."
     },
     {
+      "id": "s2",
+      "type": "web-header",
+      "title": "Trace",
+      "flavour": "They left a way in. It is not on the page."
+    },
+    {
       "id": "end",
       "type": "finale",
       "title": "Threshold",
