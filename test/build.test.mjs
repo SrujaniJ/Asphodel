@@ -11,6 +11,9 @@ import { build, validate } from '../scripts/build.mjs';
 import { deriveSlug, normalise } from '../src/shared/answer.mjs';
 import { decrypt } from '../src/puzzles/vigenere.mjs';
 import { extract } from '../src/puzzles/lsb.mjs';
+import { decodeLayers } from '../src/puzzles/layers.mjs';
+import { parseHeaders, headersFor } from '../scripts/headers.mjs';
+import { createServer } from '../scripts/serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '.test-dist');
@@ -55,6 +58,51 @@ test('stage 1 image hides the intended message', async () => {
   const slug = await deriveSlug(config.siteSalt, 's0', secrets.s0.answer);
   const png = PNG.sync.read(await readFile(path.join(OUT, 's', slug, 'signal.png')));
   assert.equal(extract(png, { bit: secrets.s1.bit, channels: secrets.s1.channels }), secrets.s1.hidden);
+});
+
+async function stageDir(stageId) {
+  const index = config.stages.findIndex((s) => s.id === stageId);
+  if (index === 0) return OUT;
+  const prev = config.stages[index - 1].id;
+  return path.join(OUT, 's', await deriveSlug(config.siteSalt, prev, secrets[prev].answer));
+}
+
+test('stage 2 page source points to the hidden path, and the path exists', async () => {
+  const dir = await stageDir('s2');
+  const html = await readFile(path.join(dir, 'index.html'), 'utf8');
+  assert.ok(html.includes(`<!-- ${secrets.s2.path}/ -->`));
+  assert.ok(existsSync(path.join(dir, secrets.s2.path, 'index.html')));
+});
+
+test('stage 2 header in _headers decodes to the intended message', async () => {
+  const slug = path.basename(await stageDir('s2'));
+  const rules = parseHeaders(await readFile(path.join(OUT, '_headers'), 'utf8'));
+  const headers = headersFor(rules, `/s/${slug}/${secrets.s2.path}/`);
+  assert.equal(decodeLayers(headers[secrets.s2.header], secrets.s2.layers), secrets.s2.hidden);
+  // Site-wide headers still apply to the hidden page
+  assert.match(headers['Content-Security-Policy'], /default-src 'self'/);
+  // The header is only on the hidden path, not the stage page
+  assert.equal(headersFor(rules, `/s/${slug}/`)[secrets.s2.header], undefined);
+});
+
+test('local server sends the stage 2 header and redirects folders to a trailing slash', async (t) => {
+  const server = createServer(OUT);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const hidden = `/s/${path.basename(await stageDir('s2'))}/${secrets.s2.path}/`;
+
+  const res = await fetch(base + hidden, { method: 'HEAD' });
+  assert.equal(res.status, 200);
+  assert.equal(decodeLayers(res.headers.get(secrets.s2.header), secrets.s2.layers), secrets.s2.hidden);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+
+  const noSlash = await fetch(base + hidden.slice(0, -1), { method: 'HEAD', redirect: 'manual' });
+  assert.equal(noSlash.status, 308);
+  assert.equal(noSlash.headers.get('location'), hidden);
+
+  assert.equal((await fetch(base + '/s/not-a-stage/', { method: 'HEAD' })).status, 404);
+  assert.equal((await fetch(base + '/_headers')).status, 404);
 });
 
 test('a bad bit plane setting stops the build with the stage named', async () => {

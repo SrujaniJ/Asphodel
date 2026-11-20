@@ -46,3 +46,10 @@ Short records of decisions that shape the project. Each one says what was decide
 - **Considered:** One technique per stage throughout, which would take a skilled player 1 to 2 hours.
 - **Why:** A hunt that short feels like a tutorial and does not show puzzle design skill.
 - **Cost:** Higher risk of players getting stuck. Needs hints (PRD F9) and careful playtesting.
+
+## D8. Stage 2 hides its message in a response header set by `_headers`
+
+- **Decided:** The stage 2 page source names a hidden folder in an HTML comment. The response for that folder carries a custom header holding the message under several encoding layers, one of them keyed with a word from the stage 1 message. The header comes from the host's `_headers` file, which the build generates.
+- **Considered:** A small serverless function to set the header. A `robots.txt` entry to point to the hidden path. Putting the encoded text in a `<meta>` tag.
+- **Why:** `_headers` keeps the site fully static (D1, threat T11) and still puts the puzzle in the HTTP layer, which is the point of a web stage. `robots.txt` lives at the site root, so players could find stage 2 from stage 0 and skip ahead. The comment only exists on the stage 2 page. The XOR key stops CyberChef "Magic" from solving the layers on its own.
+- **Cost:** The hunt can only be hosted on Cloudflare Pages or Netlify, not GitHub Pages. The header can only be confirmed on the real host after deploying, so the local server copies the host's behaviour and the test plan has a manual check.

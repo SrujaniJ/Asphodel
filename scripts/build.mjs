@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 import { deriveSlug, normalise } from '../src/shared/answer.mjs';
 import * as vigenere from '../src/puzzles/vigenere.mjs';
 import * as lsb from '../src/puzzles/lsb.mjs';
+import * as webheader from '../src/puzzles/webheader.mjs';
+import { formatRules } from './headers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -22,6 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const GENERATORS = {
   vigenere: vigenere.generate,
   'lsb-image': lsb.generate,
+  'web-header': webheader.generate,
 };
 
 export function escapeHtml(text) {
@@ -116,6 +119,7 @@ export async function build({
   await mkdir(path.join(outDir, 'assets'), { recursive: true });
 
   const pages = [];
+  const headerRules = []; // stage-specific rules, added to _headers after the site-wide ones
   let dir = outDir; // stage 0 lives at the site root
 
   for (let i = 0; i < config.stages.length; i++) {
@@ -125,13 +129,22 @@ export async function build({
 
     let puzzleHtml = '';
     let files = [];
+    let headers = [];
     if (!isFinale) {
-      ({ html: puzzleHtml, files } = await GENERATORS[stage.type](stage, secret, { escapeHtml }));
+      ({ html: puzzleHtml, files = [], headers = [] } = await GENERATORS[stage.type](stage, secret, { escapeHtml }));
     }
 
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, 'index.html'), renderPage(template, { stage, config, puzzleHtml, isFinale }));
-    for (const file of files) await writeFile(path.join(dir, file.name), file.data);
+    for (const file of files) {
+      // A file name may include folders, such as "hidden/index.html"
+      const target = path.join(dir, file.name);
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, file.data);
+    }
+    // Header rule paths are relative to the stage folder. Turn them into site URLs.
+    const urlBase = '/' + path.relative(outDir, dir).split(path.sep).filter(Boolean).map((p) => p + '/').join('');
+    for (const rule of headers) headerRules.push({ pattern: urlBase + rule.path, headers: rule.headers });
     pages.push({ stageId: stage.id, dir: path.relative(outDir, dir) || '.' });
 
     if (!isFinale) {
@@ -145,7 +158,11 @@ export async function build({
   await copyFile(path.join(ROOT, 'src/site/checker.mjs'), path.join(outDir, 'assets/checker.mjs'));
   await copyFile(path.join(ROOT, 'src/shared/answer.mjs'), path.join(outDir, 'assets/answer.mjs'));
   await copyFile(path.join(ROOT, 'src/site/404.html'), path.join(outDir, '404.html'));
-  await copyFile(path.join(ROOT, 'src/site/_headers'), path.join(outDir, '_headers'));
+
+  // _headers = site-wide rules from src/site/_headers, then one rule per stage that asked for one
+  const baseHeaders = (await readFile(path.join(ROOT, 'src/site/_headers'), 'utf8')).trimEnd();
+  const extra = headerRules.length ? '\n\n' + formatRules(headerRules) : '';
+  await writeFile(path.join(outDir, '_headers'), baseHeaders + extra + '\n');
   await writeFile(path.join(outDir, 'robots.txt'), 'User-agent: *\nDisallow: /s/\n');
 
   return { pages, warnings };
