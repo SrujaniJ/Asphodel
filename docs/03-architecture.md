@@ -53,11 +53,13 @@ Each stage has a `type` in `stages.json`. The build looks up a generator for tha
 | `lsb-image` | `src/puzzles/lsb.mjs` | hidden message, optional `bit` (0 to 7) and `channels` (such as `"b"`) | PNG with the message in the chosen bit plane of the chosen channels |
 | `web-header` | `src/puzzles/webheader.mjs` | hidden message, `path`, `layers`, optional `header` and `comment` | HTML comment naming a hidden folder, a near-empty page in that folder, and a `_headers` rule that sends the layered message as a response header on it |
 | `pgp-verify` | `src/puzzles/pgp.mjs` | hidden message, `fragments` (one real and some fake words each), `keys` from `npm run keygen`, optional `template` | `keys.asc` (real and decoy public keys, same name), one clear-signed message per word (genuine, signed by a decoy key, or tampered), and `payload.asc` encrypted with the real words as passphrase |
+| `audio-spectrogram` | `src/puzzles/audio.mjs` (font in `font.mjs`) | `spectrogram` text, hidden message, optional `bit` (0 to 3) and `channel` | `voicemail.wav`: 16-bit stereo at 22,050 Hz with the text drawn between 2.2 and 7.8 kHz and the message in the chosen bit of one channel |
+| `book-cipher` | `src/puzzles/bookcipher.mjs` | hidden message, `source` (book file path), optional `start` and `end` markers | `paragraph:word` pairs, one line per word. The book is read at build time and never published |
 | `finale` | built in | none | completion page |
 
 Adding a stage type means adding one generator module and one entry in the generator registry.
 
-A generator returns `{ html, files, headers, clues }`. `files` names may include folders (such as `relay-7/index.html`), relative to the stage folder. `headers` is an optional list of `{ path, headers }` rules, also relative to the stage folder. The build turns them into site URLs and appends them to `dist/_headers` after the site-wide rules from `src/site/_headers`. `clues` is an optional list of text the previous stage's secrets must contain (stage 3 lists its real key ID). The build warns if one is missing, since the stage could not be solved without it.
+A generator returns `{ html, files, headers, clues }`. `files` names may include folders (such as `relay-7/index.html`), relative to the stage folder. `headers` is an optional list of `{ path, headers }` rules, also relative to the stage folder. The build turns them into site URLs and appends them to `dist/_headers` after the site-wide rules from `src/site/_headers`. Generators also receive `rootDir`, the project folder, so a stage can read a file named in the secrets (stage 5 reads its book). `clues` is an optional list of text the previous stage's secrets must contain (stage 3 lists its real key ID). The build warns if one is missing, since the stage could not be solved without it.
 
 ## 5. Data files
 

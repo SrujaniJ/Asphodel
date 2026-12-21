@@ -41,6 +41,8 @@ Start with `docs/01-prd.md`, `docs/03-architecture.md` and `docs/08-narrative.md
 - `s1` (lsb-image): `answer`, `hidden`, plus optional `bit` (0 to 7) and `channels` (such as `"b"`). Without `bit` and `channels` it falls back to plain lowest-bit RGB, which `zsteg` finds instantly. The real secrets file must set them, and the `s0` plaintext must carry the matching clue.
 - `s2` (web-header): `answer`, `hidden`, `path` (lowercase, digits, single hyphens), `layers` (applied in order: `base64`, `base32`, `hex`, `reverse`, `rot:N`, `xor:KEY`), optional `header` (default `X-Trace`) and `comment` (text of the HTML comment, must contain `{path}`). The last layer must give printable text. Any key a layer needs (such as the xor key) must be hinted in the `s1` hidden message. The `s2` hidden message carries the clue for stage 3 (the real key ID).
 - `s3` (pgp-verify): `answer`, `hidden` (inside the encrypted payload), `fragments` (list of `{ "real": word, "fake": [words] }`, at least 2), `keys` (`{ real, decoys }`, made by `npm run keygen -- --secrets <file>`, never edited by hand), optional `template` (message text, must contain `{word}`, may use `{n}` and `{total}`). The passphrase is the real words joined by single spaces. Forgeries alternate between decoy-key signatures and tampered real-key messages. The `s2` hidden message must name the real key ID (the build warns if not). Regenerating keys changes that ID, so `keygen` refuses without `--force`. Brute force is the product of (fakes + 1) over all fragments, so the real file should use more than the sample's 81.
+- `s4` (audio-spectrogram): `answer`, `spectrogram` (one line, at most 64 characters, drawn into the sound; letters, digits, spaces and `. , : - ! ? ' /`), `hidden` (stored in the sample bits), optional `bit` (0 to 3, default 0) and `channel` (`left` or `right`, default `left`). The spectrogram text must give part of the answer and name the bit and channel. The build refuses if the whole answer is in the spectrogram text. The `s4` hidden message should point to the stage 5 book without naming it.
+- `s5` (book-cipher): `answer`, `hidden` (letters and spaces only, no digits), `source` (the book as a plain text file, path relative to the project folder), optional `start` and `end` (text of the marker lines; counting starts after `start` and stops before `end`; defaults are the Project Gutenberg `*** START OF` and `*** END OF` lines). Numbers are `paragraph:word`, one line per message word, and the letter is the word's first letter. The real book goes in `content/private/` (gitignored), because which book it is is part of the puzzle. The sample uses `content/sample-book.txt`, written for this project. If the build says a letter has no safe word, pick another book or reword `hidden`.
 
 ## Commands
 
@@ -58,18 +60,20 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 - Puzzle-solving tools (CyberChef, StegSolve, `zsteg`) and Python's Pillow are not installed on this machine. To check a stego image without them, decode it with a standalone script in the session scratchpad, using only Python's standard library (`zlib` and `struct`), run with `python -I`. Do not add such tools to the repo.
 - Git warns "LF will be replaced by CRLF" on commit. Harmless.
 
-## Status (as of the stage 3 PR)
+## Status (as of the stages 4 and 5 PR)
 
 - Done: planning docs (PR #1), build engine with Vigenere and LSB stages plus finale (PR #2), theme and narrative draft in `docs/08-narrative.md` (PR #4), stage 1 moved to a configurable bit plane and channel and the 3301 seed removed (PR #5, merged).
 - Stage 2 (web-header), PR #6, merged.
-- Stage 3 (pgp-verify) built on branch `feat/stage3-pgp`, 64 tests. Check whether its PR is merged. Uses `openpgp` 6.3.2 at build time only (pinned exact).
+- Stage 3 (pgp-verify), PR #8, merged. Uses `openpgp` 6.3.2 at build time only (pinned exact).
+- Stages 4 (audio-spectrogram) and 5 (book-cipher) built on branch `feat/stages4-5`, 84 tests. Check whether its PR is merged. No new dependencies.
+- Not yet verified for stage 4: that the text reads in Audacity's and Sonic Visualiser's spectrogram views (checked so far with our own spectrogram render, and the hidden bits with Python's `wave` module).
 - Not yet verified for stage 2: that the real host sends the header from `_headers` (needs a deploy), and how far CyberChef "Magic" gets on the real layers.
 - Current puzzle text and flavour text are placeholder, written before the theme was set.
 - Not yet verified: CyberChef "Extract LSB" and StegSolve "Data Extract" recover the stage 1 message from its bit plane, and `zsteg -a` does not find it (manual pre-launch check in `docs/05-test-plan.md`). An independent Python decoder already confirmed the bits are where they should be.
 
 ## Next steps
 
-1. Stages 4 and 5: audio spectrogram with a second layer, book cipher (see `docs/08-narrative.md` section 4).
+1. Sru picks the stage 5 book (public domain, not a Cicada text) and the clues pointing to it.
 2. Write the real puzzle text in the theme's voice once Sru settles the open items.
 3. Case study page for reviewers (PRD F8).
 4. Hosting on Cloudflare Pages or Netlify, then own domain.
@@ -79,6 +83,6 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 
 - Puzzle difficulty calibration needs 3 to 5 outside playtesters. Do not call the hunt finished without them.
 - **No real `content/secrets.json` exists yet** (checked 2026-11-20). Every build so far uses the public sample answers in `secrets.example.json`, so the hunt cannot launch as it is. Sru creates the real file when the puzzle text is written: copy the example, replace every answer, key and message, set `bit` and `channels` for `s1` with the matching clue in `s0`, and set the `s2` settings with the matching clue in `s1`, run `npm run keygen -- --secrets content/secrets.json` for `s3`, and put the printed key ID in the `s2` message.
-- Once the real file exists, remind Sru to back it up outside the repo (it is gitignored, so losing it means rebuilding every puzzle).
+- Once the real file exists, remind Sru to back it up outside the repo, together with the stage 5 book in `content/private/` (both are gitignored, so losing them means rebuilding every puzzle).
 - Stage 2 needs a host that reads `_headers` (Cloudflare Pages or Netlify). GitHub Pages will not work.
 - Hard puzzles risk players getting stuck for good. Hints (PRD F9) should exist before playtesting.

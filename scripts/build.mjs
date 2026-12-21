@@ -17,6 +17,8 @@ import * as vigenere from '../src/puzzles/vigenere.mjs';
 import * as lsb from '../src/puzzles/lsb.mjs';
 import * as webheader from '../src/puzzles/webheader.mjs';
 import * as pgp from '../src/puzzles/pgp.mjs';
+import * as audio from '../src/puzzles/audio.mjs';
+import * as bookcipher from '../src/puzzles/bookcipher.mjs';
 import { formatRules } from './headers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,6 +29,8 @@ export const GENERATORS = {
   'lsb-image': lsb.generate,
   'web-header': webheader.generate,
   'pgp-verify': pgp.generate,
+  'audio-spectrogram': audio.generate,
+  'book-cipher': bookcipher.generate,
 };
 
 export function escapeHtml(text) {
@@ -134,7 +138,7 @@ export async function build({
     let headers = [];
     let clues = [];
     if (!isFinale) {
-      ({ html: puzzleHtml, files = [], headers = [], clues = [] } = await GENERATORS[stage.type](stage, secret, { escapeHtml }));
+      ({ html: puzzleHtml, files = [], headers = [], clues = [] } = await GENERATORS[stage.type](stage, secret, { escapeHtml, rootDir: ROOT }));
     }
     // A generator can list text the previous stage must give the player (such as a key ID).
     // Spaces and colons are ignored, so "ABCD EF01" and "abcd:ef01" both count.

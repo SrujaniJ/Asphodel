@@ -19,6 +19,7 @@ const TYPES = {
   '.png': 'image/png',
   '.txt': 'text/plain; charset=utf-8',
   '.asc': 'text/plain; charset=utf-8',
+  '.wav': 'audio/wav',
 };
 
 async function resolveFile(root, urlPath) {

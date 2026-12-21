@@ -2,5 +2,7 @@ node_modules/
 dist/
 .test-dist/
 content/secrets.json
+# The real book for stage 5. Which book it is is part of the puzzle.
+content/private/
 .DS_Store
 *.log
