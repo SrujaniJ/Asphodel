@@ -26,6 +26,18 @@
       "flavour": "Everyone here speaks with their voice. Only one of them is real."
     },
     {
+      "id": "s4",
+      "type": "audio-spectrogram",
+      "title": "Voicemail",
+      "flavour": "One new message. Do not just listen to it."
+    },
+    {
+      "id": "s5",
+      "type": "book-cipher",
+      "title": "Ledger",
+      "flavour": "Every number is a word. Every word is a letter. You have already been told which book."
+    },
+    {
       "id": "end",
       "type": "finale",
       "title": "Threshold",

@@ -43,8 +43,8 @@ The URL is the only progress marker. A player can bookmark any stage and come ba
 | 1 | Image steganography in a non-default bit plane of one channel | CyberChef "Extract LSB", StegSolve | Prototype |
 | 2 | Hidden web path, then HTTP header with layered encodings | Browser dev tools, `curl -I`, CyberChef | Prototype |
 | 3 | Find the public key, verify signatures, decrypt the genuine message | GnuPG | Prototype |
-| 4 | Audio: spectrogram plus a second hidden layer | Audacity, Sonic Visualiser | Planned |
-| 5 | Book cipher, book identified from earlier clues | Manual or script | Planned |
+| 4 | Audio: spectrogram text, then a message in one bit of one channel's samples | Audacity or Sonic Visualiser, then a short Python script | Prototype |
+| 5 | Book cipher (`paragraph:word`, first letters), book identified from earlier clues | Text editor or a short script | Prototype |
 | End | Finale | | Prototype |
 
 Current puzzle text is placeholder written to prove the engine works. It will be replaced.

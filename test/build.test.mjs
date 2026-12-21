@@ -16,6 +16,8 @@ import { parseHeaders, headersFor } from '../scripts/headers.mjs';
 import { createServer } from '../scripts/serve.mjs';
 import { readMessage, decrypt as pgpDecrypt } from 'openpgp';
 import { passphraseOf } from '../src/puzzles/pgp.mjs';
+import { readWav, extract as audioExtract } from '../src/puzzles/audio.mjs';
+import { bodyOf, paragraphs, decode } from '../src/puzzles/bookcipher.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '.test-dist');
@@ -114,9 +116,35 @@ test('stage 3 payload opens with the passphrase from the genuine fragments', asy
   assert.equal(data, secrets.s3.hidden);
 });
 
+test('stage 4 voicemail hides the stage 4 message in the chosen bit and channel', async () => {
+  const dir = await stageDir('s4');
+  const { pcm } = readWav(await readFile(path.join(dir, 'voicemail.wav')));
+  assert.equal(audioExtract(pcm, { bit: secrets.s4.bit, channel: secrets.s4.channel }), secrets.s4.hidden);
+});
+
+test('stage 5 numbers decode to the stage 5 message in the source book', async () => {
+  const html = await readFile(path.join(await stageDir('s5'), 'index.html'), 'utf8');
+  const grid = html.match(/<pre class="cipher">([\s\S]*?)<\/pre>/)[1];
+  const groups = grid.split('\n').map((line) => line.trim().split(/\s+/).map((pair) => pair.split(':').map(Number)));
+  const paras = paragraphs(bodyOf(await readFile(path.join(ROOT, secrets.s5.source), 'utf8')));
+  const expected = secrets.s5.hidden.toLowerCase().split(/\s+/).map((w) => w.replace(/[^a-z]/g, ''));
+  assert.deepEqual(decode(groups, paras), expected);
+});
+
+test('the stage 5 book and its file name are not published', async () => {
+  const book = await readFile(path.join(ROOT, secrets.s5.source), 'utf8');
+  const lines = bodyOf(book).filter((l) => l.trim().length > 30);
+  for (const file of await allFiles(OUT)) {
+    if (/\.(png|wav)$/.test(file)) continue;
+    const text = await readFile(file, 'utf8');
+    assert.ok(!text.includes(path.basename(secrets.s5.source)), `book file name in ${path.relative(OUT, file)}`);
+    for (const line of lines) assert.ok(!text.includes(line.trim()), `book text in ${path.relative(OUT, file)}`);
+  }
+});
+
 test('no private key is published', async () => {
   for (const file of await allFiles(OUT)) {
-    if (file.endsWith('.png')) continue;
+    if (/\.(png|wav)$/.test(file)) continue;
     assert.doesNotMatch(await readFile(file, 'utf8'), /PRIVATE KEY/, path.relative(OUT, file));
   }
 });
@@ -155,7 +183,7 @@ test('no answer or plaintext appears anywhere in the built site', async () => {
     if (s.hidden) forbidden.push(s.hidden.toLowerCase());
   }
   for (const file of await allFiles(OUT)) {
-    if (file.endsWith('.png')) continue; // checked by the stego test; bits are not plain text
+    if (/\.(png|wav)$/.test(file)) continue; // checked by the stego tests; bits are not plain text
     const text = (await readFile(file, 'utf8')).toLowerCase();
     for (const secret of forbidden) {
       assert.ok(!text.includes(secret), `"${secret}" leaked into ${path.relative(OUT, file)}`);

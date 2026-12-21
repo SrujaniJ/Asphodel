@@ -60,3 +60,18 @@ Short records of decisions that shape the project. Each one says what was decide
 - **Considered:** A few whole messages where only the genuine one holds the passphrase. Encrypting the payload to a key whose private half the player is given.
 - **Why:** With whole messages, a player can skip verification and try each passphrase in a minute. With fragments, the guesses multiply (81 for the sample), so verifying is the quicker route. Covering both forgery kinds teaches both checks a real person needs: is the signature valid, and is it from the right key. A symmetric payload keeps the stage to one technique (signature checking), and a private key would not fit in the stage 2 header anyway.
 - **Cost:** Keys are made once with `npm run keygen` and stored in the secrets file, because the stage 2 clue depends on the fingerprint. Regenerating them means rewriting that clue. Adds `openpgp` as a build-time dependency, pinned to an exact version.
+
+## D10. Stage 4 chains a spectrogram with bits in the samples
+
+- **Decided:** Stage 4 is a WAV "voicemail". Text drawn into its spectrogram gives part of the answer and names a bit (0 to 3) and a channel. The rest of the message sits in that bit of every sample of that channel.
+- **Considered:** Morse code as the second layer. Metadata in an extra WAV chunk. A spectrogram only.
+- **Why:** The second layer cannot be found without the first, so the two techniques are really chained. Morse would show up in the same spectrogram, so it would not need the first layer, and a metadata chunk turns up in any hex view. Reading bits from samples mirrors stage 1 in a new medium and needs only Python's standard library. The two channels carry different hiss so subtracting them does not expose the bits.
+- **Cost:** There is no well-known click-through tool for the second layer, so the player writes a short script. That fits the target player but should be watched in playtesting. The WAV is about 2 MB.
+
+## D11. Stage 5 uses paragraph and word numbers, and only safe words
+
+- **Decided:** Stage 5 shows `paragraph:word` pairs. The letter is the first letter of that word. Paragraphs are split on blank lines and words on spaces, counted after the Gutenberg start marker. The generator only picks words where every word before it in the paragraph is plain letters. The book file stays out of the repository.
+- **Considered:** Page and line numbers. Whole words instead of first letters. Chapter, paragraph and word.
+- **Why:** Page numbers depend on the printed edition. Whole words would need the message's words to appear in the book. Chapter headings are written differently in every book, so detecting them reliably is hard. Words like "well-known", "don't" or "--" are counted differently by different people and tools, so skipping them means the player's count matches ours however they split the text. The book is the secret, so it cannot sit in a public repository.
+- **Cost:** The real book must be saved outside git and backed up with the secrets file. Some letters (such as "x" or "z") may have no safe word in a given book, and the build will say so.
+
