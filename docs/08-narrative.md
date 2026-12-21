@@ -69,7 +69,11 @@ Estimated time for a skilled player. These are guesses until playtesting.
 
 Stage 5 is the hardest and sits second to last, before the finale.
 
-## 6. Decided later
+## 6. Name
+
+The hunt is called **Asphodel**: in Greek myth, the flower that covers the underworld. The player is trying to climb out of a dark place. Insect names (butterfly, moth) were ruled out because they would read as a copy of Cicada. "Chrysalis" is a candidate title for the finale page, the moment the player breaks out.
+
+## 7. Decided later
 
 - **Attacker name and symbol.** Not needed before building. Placeholders until the puzzle text is written. The attacker may stay unnamed.
 - **Signature number.** Optional. If used, it must not be 3301 or reuse Cicada's prime number patterns.

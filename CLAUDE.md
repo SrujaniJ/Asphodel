@@ -16,6 +16,7 @@ Start with `docs/01-prd.md`, `docs/03-architecture.md` and `docs/08-narrative.md
 - **Inspired by Cicada, not a copy.** Do not use 3301, Cicada's prime number patterns, Liber Primus, runes, or the texts Cicada used. Use our own symbols and public-domain sources.
 - **Stage types alternate** like a story: cipher, then image, then web, then PGP, then audio, then book cipher.
 - **Difficulty target: at least a weekend** for a skilled CTF player (decision D7). Gets harder each stage. Stages 0 to 3 use one technique each. Stages 4 and 5 may chain two. The hardest stage is second to last. Sru wants it hard, so lean harder rather than easier, but every stage must stay solvable with standard free tools and a fair clue chain.
+- **Name: Asphodel** (decided with Sru, 2026-12-20). The flower of the Greek underworld, which the player is climbing out of. Chosen over insect names such as butterfly, which would read as a Cicada copy. "Chrysalis" is Sru's favourite for the finale page title.
 - **Not decided yet:** attacker name and symbol, signature number (optional), final tagline, book cipher source text, finale teaser. Placeholders are fine until puzzle text is written. Ask Sru, do not invent.
 
 ## Rules (always follow)
@@ -65,9 +66,11 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 - Done: planning docs (PR #1), build engine with Vigenere and LSB stages plus finale (PR #2), theme and narrative draft in `docs/08-narrative.md` (PR #4), stage 1 moved to a configurable bit plane and channel and the 3301 seed removed (PR #5, merged).
 - Stage 2 (web-header), PR #6, merged.
 - Stage 3 (pgp-verify), PR #8, merged. Uses `openpgp` 6.3.2 at build time only (pinned exact).
-- Stages 4 (audio-spectrogram) and 5 (book-cipher) built on branch `feat/stages4-5`, 84 tests. Check whether its PR is merged. No new dependencies.
+- Stages 4 (audio-spectrogram) and 5 (book-cipher), PR #9, merged. No new dependencies.
+- **Live preview at https://asphodel.pages.dev** (Cloudflare Pages project `asphodel`, deployed 2026-12-20), built from `secrets.example.json` with the preview notice from `stages.json`. Branch `feat/preview-deploy` adds the notice, README and change note 0008. Check whether its PR is merged, and whether Sru has made the repo public (she agreed to, after the email note).
+- **How to deploy:** `npm run build -- --secrets <file>`, then `npx wrangler@4 pages deploy dist --project-name asphodel --branch main`. Wrangler is not logged in yet: `wrangler login` failed twice (a stuck callback process on port 8976, then a browser cookie error). The first deploy went through the Cloudflare MCP plugin instead (create the project, get an upload token, upload assets, create the deployment with the manifest and `_headers`). Never use the dashboard's Workers drag-and-drop: it makes a Worker with a random name.
 - Not yet verified for stage 4: that the text reads in Audacity's and Sonic Visualiser's spectrogram views (checked so far with our own spectrogram render, and the hidden bits with Python's `wave` module).
-- Not yet verified for stage 2: that the real host sends the header from `_headers` (needs a deploy), and how far CyberChef "Magic" gets on the real layers.
+- Verified on the live host (2026-12-20): stage 2 header sent only on the hidden path, folder URL without slash redirects (308), unknown `/s/` paths return 404, `_headers` not served, live files match the build byte for byte. Not yet verified for stage 2: how far CyberChef "Magic" gets on the real layers.
 - Current puzzle text and flavour text are placeholder, written before the theme was set.
 - Not yet verified: CyberChef "Extract LSB" and StegSolve "Data Extract" recover the stage 1 message from its bit plane, and `zsteg -a` does not find it (manual pre-launch check in `docs/05-test-plan.md`). An independent Python decoder already confirmed the bits are where they should be.
 
@@ -76,7 +79,7 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 1. Sru picks the stage 5 book (public domain, not a Cicada text) and the clues pointing to it.
 2. Write the real puzzle text in the theme's voice once Sru settles the open items.
 3. Case study page for reviewers (PRD F8).
-4. Hosting on Cloudflare Pages or Netlify, then own domain.
+4. Own domain on top of the Pages project (hosting is done).
 5. **UI/UX polish comes last**, after all stages work (agreed with Sru). Until then keep the current minimal dark layout and do not spend time on visual design. After any UI change, re-check stages that hide clues in the page itself (page source, paths, headers), and re-run the leak test.
 
 ## Open risks to keep raising

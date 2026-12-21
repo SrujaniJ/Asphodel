@@ -35,6 +35,14 @@ h1 {
 
 .flavour { color: var(--muted); margin: 0 0 32px; }
 
+.notice {
+  color: var(--muted);
+  font-size: 0.8rem;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  margin: 0 0 40px;
+}
+
 .puzzle { margin-bottom: 40px; }
 
 .cipher {

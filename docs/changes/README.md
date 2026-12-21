@@ -41,3 +41,4 @@ Two or three sentences.
 | 0005 | [Stage 2: hidden web path and a layered response header](0005-stage2-web-header.md) |
 | 0006 | [Stage 3: signed messages, forgeries and an encrypted payload](0006-stage3-signed-messages.md) |
 | 0007 | [Stages 4 and 5: voicemail audio and book cipher](0007-stages4-5-audio-and-book.md) |
+| 0008 | [Preview notice and first deploy](0008-preview-notice-and-deploy.md) |

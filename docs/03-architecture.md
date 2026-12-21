@@ -90,7 +90,8 @@ The build validates that every stage except the finale has an answer and the fie
 - The host must return a real 404 status for missing paths, since the wrong-answer check depends on it.
 - The host must read the `_headers` file, since stage 2 hides its message in a response header. Cloudflare Pages and Netlify both do. GitHub Pages does not, so it cannot host this hunt.
 - `scripts/serve.mjs` applies the same `_headers` rules locally (`scripts/headers.mjs` parses and matches them), and redirects folder URLs without a trailing slash to the version with one, as the hosts do.
-- Own domain before the link goes on a resume.
+- Live on Cloudflare Pages as project `asphodel` at https://asphodel.pages.dev. Deploy with `npx wrangler@4 pages deploy dist --project-name asphodel --branch main`.
+- Own domain later, added to the same project.
 
 ## 7. Technology choices
 
