@@ -191,6 +191,20 @@ test('no answer or plaintext appears anywhere in the built site', async () => {
   }
 });
 
+test('the notice shows on the landing page only, escaped', async () => {
+  const landing = await readFile(path.join(OUT, 'index.html'), 'utf8');
+  assert.ok(landing.includes(`<p class="notice">${config.notice}</p>`));
+  const next = await readFile(path.join(await stageDir('s1'), 'index.html'), 'utf8');
+  assert.doesNotMatch(next, /class="notice"/);
+  assert.doesNotMatch(next, /\{\{NOTICE\}\}/);
+
+  const tmp = await mkdtemp(path.join(os.tmpdir(), 'ct-'));
+  const stagesPath = path.join(tmp, 'stages.json');
+  await writeFile(stagesPath, JSON.stringify({ ...config, notice: '<b>hi</b>' }));
+  await build({ stagesPath, secretsPath: SECRETS, outDir: path.join(tmp, 'out') });
+  assert.match(await readFile(path.join(tmp, 'out', 'index.html'), 'utf8'), /&lt;b&gt;hi&lt;\/b&gt;/);
+});
+
 test('robots.txt blocks stage paths and pages are marked noindex', async () => {
   assert.match(await readFile(path.join(OUT, 'robots.txt'), 'utf8'), /Disallow: \/s\//);
   assert.match(await readFile(path.join(OUT, 'index.html'), 'utf8'), /noindex/);

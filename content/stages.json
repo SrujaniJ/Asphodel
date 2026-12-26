@@ -1,5 +1,6 @@
 {
   "siteSalt": "cipher-trail-v1",
+  "notice": "Preview. These puzzles are samples while the full hunt is being written.",
   "stages": [
     {
       "id": "s0",

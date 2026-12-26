@@ -85,7 +85,7 @@ export function validate(config, secrets) {
   return warnings;
 }
 
-function renderPage(template, { stage, config, puzzleHtml, isFinale }) {
+function renderPage(template, { stage, config, puzzleHtml, isFinale, isFirst }) {
   const form = isFinale
     ? ''
     : `<form id="answer-form" autocomplete="off">
@@ -97,7 +97,11 @@ function renderPage(template, { stage, config, puzzleHtml, isFinale }) {
       <p id="feedback" role="status" aria-live="polite"></p>
     </form>`;
 
+  // Optional site-wide notice (such as "this is a preview"), shown on the landing page only
+  const notice = isFirst && config.notice ? `<p class="notice">${escapeHtml(config.notice)}</p>` : '';
+
   return template
+    .replaceAll('{{NOTICE}}', notice)
     .replaceAll('{{TITLE}}', escapeHtml(stage.title ?? ''))
     .replaceAll('{{FLAVOUR}}', escapeHtml(stage.flavour ?? ''))
     .replaceAll('{{STAGE_ID}}', escapeHtml(stage.id))
@@ -154,7 +158,7 @@ export async function build({
     }
 
     await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, 'index.html'), renderPage(template, { stage, config, puzzleHtml, isFinale }));
+    await writeFile(path.join(dir, 'index.html'), renderPage(template, { stage, config, puzzleHtml, isFinale, isFirst: i === 0 }));
     for (const file of files) {
       // A file name may include folders, such as "hidden/index.html"
       const target = path.join(dir, file.name);
