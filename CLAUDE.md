@@ -67,7 +67,9 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 - Stage 2 (web-header), PR #6, merged.
 - Stage 3 (pgp-verify), PR #8, merged. Uses `openpgp` 6.3.2 at build time only (pinned exact).
 - Stages 4 (audio-spectrogram) and 5 (book-cipher), PR #9, merged. No new dependencies.
-- **Live preview at https://asphodel.pages.dev** (Cloudflare Pages project `asphodel`, deployed 2026-12-20), built from `secrets.example.json` with the preview notice from `stages.json`. Branch `feat/preview-deploy` adds the notice, README and change note 0008. Check whether its PR is merged, and whether Sru has made the repo public (she agreed to, after the email note).
+- **Live preview at https://asphodel.pages.dev** (Cloudflare Pages project `asphodel`, deployed 2026-12-20), built from `secrets.example.json` with the preview notice from `stages.json`. The notice, README and change note 0008 came in PR #10, merged. The landing page title and sample stage 0 key changed from "trail" to "asphodel" in change note 0009.
+- **The repo is public** (since 2026-12-25) and was renamed to `SrujaniJ/Asphodel`. Everything committed is visible to players, so keep anything that is part of a puzzle (such as which book stage 5 uses) out of committed files.
+- **Stage 5 book chosen by Sru** (2026-12-25). Do not name it in the repo. It lives in `content/private/` and has been checked: every letter has safe words, and a test build with it passes.
 - **How to deploy:** `npm run build -- --secrets <file>`, then `npx wrangler@4 pages deploy dist --project-name asphodel --branch main`. Wrangler is not logged in yet: `wrangler login` failed twice (a stuck callback process on port 8976, then a browser cookie error). The first deploy went through the Cloudflare MCP plugin instead (create the project, get an upload token, upload assets, create the deployment with the manifest and `_headers`). Never use the dashboard's Workers drag-and-drop: it makes a Worker with a random name.
 - Not yet verified for stage 4: that the text reads in Audacity's and Sonic Visualiser's spectrogram views (checked so far with our own spectrogram render, and the hidden bits with Python's `wave` module).
 - Verified on the live host (2026-12-20): stage 2 header sent only on the hidden path, folder URL without slash redirects (308), unknown `/s/` paths return 404, `_headers` not served, live files match the build byte for byte. Not yet verified for stage 2: how far CyberChef "Magic" gets on the real layers.
@@ -76,7 +78,7 @@ Environment: Windows with PowerShell. Node.js 20 or newer. Git Bash also works.
 
 ## Next steps
 
-1. Sru picks the stage 5 book (public domain, not a Cicada text) and the clues pointing to it.
+1. Write the stage 4 clues that point to the stage 5 book (book chosen, see Status).
 2. Write the real puzzle text in the theme's voice once Sru settles the open items.
 3. Case study page for reviewers (PRD F8).
 4. Own domain on top of the Pages project (hosting is done).
